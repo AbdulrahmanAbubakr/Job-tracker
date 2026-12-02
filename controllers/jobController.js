@@ -3,7 +3,15 @@ const Job = require("../models/Jobs");
 // Job creation
 const createJob = async (req, res, next) => {
   try {
-    const job = await Job.create(req.body);
+    const { company, role, appliedDate, status, link, notes } = req.body;
+    const job = await Job.create({
+      company,
+      role,
+      appliedDate,
+      status,
+      link,
+      notes,
+    });
     res.status(201).json(job);
   } catch (err) {
     next(err);
@@ -31,18 +39,28 @@ const getJob = async (req, res, next) => {
   }
 };
 // Updating job
+const ALLOWED = ["company", "role", "appliedDate", "status", "link", "notes"];
 const updateJob = async (req, res, next) => {
   try {
-    const updatedJob = await Job.findByIdAndUpdate(req.params.id, req.body);
+    const updates = {};
+    for (const key of ALLOWED) {
+      if (req.body[key] !== undefined) updates[key] = req.body[key];
+    }
+    const updatedJob = await Job.findByIdAndUpdate(
+      req.params.id,
+      { $set: updates },
+      { new: true, runValidators: true },
+    );
     if (!updatedJob)
       return res.status(404).json({ message: "The Job is not found" });
     res
       .status(200)
-      .json({ updateJob, message: "resource updated successfully" });
+      .json({ job: updatedJob, message: "resource updated successfully" });
   } catch (err) {
     next(err);
   }
 };
+
 // Deleting Job
 const deleteJob = async (req, res, next) => {
   try {

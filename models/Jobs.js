@@ -1,6 +1,4 @@
-const { timeStamp } = require("console");
 const mongoose = require("mongoose");
-const { type } = require("os");
 const jobSchema = new mongoose.Schema(
   {
     company: {
@@ -22,7 +20,7 @@ const jobSchema = new mongoose.Schema(
     link: { type: String, trim: true },
     notes: { type: String, trim: true },
   },
-  { timeStamp: true }
+  { timestamps: true },
 );
 
 module.exports = mongoose.model("Job", jobSchema);
