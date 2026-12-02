@@ -1,5 +1,4 @@
 require("dotenv").config();
-console.log(process.env.MONGO_URI ? "URI found" : "URI missing");
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
@@ -32,7 +31,10 @@ mongoose
   .then(() => {
     console.log("MongoDB connected");
     app.listen(process.env.PORT || 5000, () =>
-      console.log(`Server on port ${process.env.PORT || 5000}`)
+      console.log(`Server on port ${process.env.PORT || 5000}`),
     );
   })
-  .catch((err) => console.error("Connection failed:", err.message));
+  .catch((err) => {
+    console.error("Connection failed:", err.message);
+    process.exit(1);
+  });
