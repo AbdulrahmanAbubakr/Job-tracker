@@ -9,9 +9,9 @@ const {
 const router = express.Router();
 
 // Job creation Route
-router.route("/add").post(createJob);
+router.route("/").post(createJob);
 // retrieving all jobs
-router.route("/all-jobs").get(getAllJobs);
+router.route("/").get(getAllJobs);
 // retrieving a job by ID
 router.route("/:id").get(getJob);
 // Updating a job
