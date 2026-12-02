@@ -1,11 +1,10 @@
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 
-const signToken = (id) => {
+const signToken = (id) =>
   jwt.sign({ id }, process.env.JWT_SECRET, {
     expiresIn: process.env.JWT_EXPIRES_IN || "7d",
   });
-};
 
 // User register
 const register = async (req, res, next) => {
@@ -17,7 +16,8 @@ const register = async (req, res, next) => {
       user: { id: user._id, name: user.name, email: user.email },
     });
   } catch (err) {
-    next(err);
+    if (err.code === 11000)
+      return res.status(409).json({ message: "Email is already registered" });
   }
 };
 
@@ -39,7 +39,6 @@ const login = async (req, res, next) => {
       user: { id: user._id, name: user.name, email: user.email },
     });
   } catch (err) {
-    res.status(500).json({ message: "internal server error" });
     next(err);
   }
 };

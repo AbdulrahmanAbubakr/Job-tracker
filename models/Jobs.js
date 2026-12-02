@@ -19,6 +19,12 @@ const jobSchema = new mongoose.Schema(
     },
     link: { type: String, trim: true },
     notes: { type: String, trim: true },
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+      index: true,
+    },
   },
   { timestamps: true },
 );

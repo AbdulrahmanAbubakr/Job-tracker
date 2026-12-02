@@ -1,4 +1,5 @@
 const express = require("express");
+const protect = require("../middlewares/auth");
 const {
   createJob,
   getAllJobs,
@@ -8,6 +9,7 @@ const {
 } = require("../controllers/jobController");
 const router = express.Router();
 
+router.use(protect);
 // Job creation Route
 router.route("/").post(createJob);
 // retrieving all jobs

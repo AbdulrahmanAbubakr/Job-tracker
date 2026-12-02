@@ -11,6 +11,7 @@ const createJob = async (req, res, next) => {
       status,
       link,
       notes,
+      user: req.user._id,
     });
     res.status(201).json(job);
   } catch (err) {
@@ -21,7 +22,7 @@ const createJob = async (req, res, next) => {
 // retrieving all jobs
 const getAllJobs = async (req, res, next) => {
   try {
-    const jobs = await Job.find();
+    const jobs = await Job.find({ user: req.user._id });
     res.status(200).json({ jobs, message: "All jobs retrieved" });
   } catch (err) {
     next(err);
@@ -31,7 +32,7 @@ const getAllJobs = async (req, res, next) => {
 // retrieving a job by ID
 const getJob = async (req, res, next) => {
   try {
-    const aJob = await Job.findById(req.params.id);
+    const aJob = await Job.findOne({ _id: req.params.id, user: req.user._id });
     if (!aJob) return res.status(404).json({ message: "The Job is not found" });
     res.status(200).json(aJob);
   } catch (err) {
@@ -46,8 +47,8 @@ const updateJob = async (req, res, next) => {
     for (const key of ALLOWED) {
       if (req.body[key] !== undefined) updates[key] = req.body[key];
     }
-    const updatedJob = await Job.findByIdAndUpdate(
-      req.params.id,
+    const updatedJob = await Job.findOneAndUpdate(
+      { _id: req.params.id, user: req.user._id },
       { $set: updates },
       { new: true, runValidators: true },
     );
@@ -64,7 +65,10 @@ const updateJob = async (req, res, next) => {
 // Deleting Job
 const deleteJob = async (req, res, next) => {
   try {
-    const deletedJob = await Job.findByIdAndDelete(req.params.id);
+    const deletedJob = await Job.findOneAndDelete({
+      _id: req.params.id,
+      user: req.user._id,
+    });
     if (!deletedJob)
       return res.status(404).json({ message: "The job is not found" });
     res.status(200).json({ deletedJob, message: "Deleted successfully " });
